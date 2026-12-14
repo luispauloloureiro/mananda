@@ -3,6 +3,7 @@ import { Send, Square, Plus, Trash2, Search, Sparkles } from "lucide-react";
 import Markdown from "../components/Markdown.jsx";
 import ToolCard from "../components/ToolCard.jsx";
 import ApprovalCard from "../components/ApprovalCard.jsx";
+import ModelPicker from "../components/ModelPicker.jsx";
 
 const SUGGESTIONS = [
   "Liste os arquivos da minha pasta autorizada e crie um resumo.txt",
@@ -10,7 +11,7 @@ const SUGGESTIONS = [
   "Mostre a versão do Node com o terminal",
 ];
 
-export default function Chat({ chat, hasApiKey, hasFolders, goSettings }) {
+export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goSettings }) {
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const endRef = useRef(null);
@@ -57,6 +58,9 @@ export default function Chat({ chat, hasApiKey, hasFolders, goSettings }) {
       </aside>
 
       <section className="thread">
+        <div className="thread-bar">
+          <ModelPicker settings={settings} apply={apply} disabled={chat.running} />
+        </div>
         <div className="messages" role="log" aria-live="polite">
           {chat.items.length === 0 && (
             <div className="empty">

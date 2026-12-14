@@ -13,6 +13,7 @@ const { SecretStore } = require("./security/secrets");
 const { ApprovalManager } = require("./security/approvals");
 const { createTray } = require("./tray");
 
+
 const DEV_URL = process.env.MANANDA_DEV_URL || "";
 const INDEX_FILE = path.join(__dirname, "..", "..", "dist", "renderer", "index.html");
 const INDEX_URL = pathToFileURL(INDEX_FILE).toString();

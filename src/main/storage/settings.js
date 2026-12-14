@@ -7,6 +7,7 @@ const DEFAULTS = {
   theme: "dark",
   maxIterations: 10,
   authorizedFolders: [],
+  projects: [],
   toolPermissions: {},
   alwaysAllow: [],
 };
@@ -40,6 +41,24 @@ class SettingsStore {
       authorizedFolders: this.data.authorizedFolders.filter((f) => f.toLowerCase() !== prefix),
       alwaysAllow: this.data.alwaysAllow.filter((k) => !k.toLowerCase().includes(`:${prefix}`)),
     });
+  }
+
+  /** Cria um projeto e já autoriza a pasta dele. */
+  addProject(folder, name) {
+    const exists = this.data.projects.find((p) => p.folder.toLowerCase() === folder.toLowerCase());
+    if (!exists) {
+      const project = { id: require("node:crypto").randomUUID(), name: name || require("node:path").basename(folder), folder };
+      this.update({ projects: [...this.data.projects, project] });
+    }
+    return this.addFolder(folder);
+  }
+
+  /** Remove o projeto e a autorização da pasta dele (os arquivos não são tocados). */
+  removeProject(id) {
+    const project = this.data.projects.find((p) => p.id === id);
+    if (!project) return this.get();
+    this.update({ projects: this.data.projects.filter((p) => p.id !== id) });
+    return this.removeFolder(project.folder);
   }
 
   addAlwaysAllow(key) {

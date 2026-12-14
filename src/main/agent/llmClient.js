@@ -113,4 +113,25 @@ async function testConnection({ baseUrl, apiKey, fetchImpl = fetch, timeoutMs = 
   }
 }
 
-module.exports = { streamChat, testConnection, friendlyHttpError };
+/** Lista os ids de modelos disponíveis (GET /v1/models). */
+async function listModels({ baseUrl, apiKey, fetchImpl = fetch, timeoutMs = 15000 }) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(`${baseUrl}/v1/models`, {
+      headers: { Authorization: `Bearer ${apiKey}`, "User-Agent": "mananda/1.0" },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw friendlyHttpError(res.status, await res.text().catch(() => ""));
+    const json = await res.json();
+    const ids = (Array.isArray(json.data) ? json.data : []).map((m) => m && m.id).filter((id) => typeof id === "string");
+    return [...new Set(ids)].sort((a, b) => a.localeCompare(b));
+  } catch (e) {
+    if (e?.name === "AbortError") throw new LlmError("Tempo esgotado ao listar modelos (timeout).", "timeout");
+    throw friendlyNetworkError(e);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { streamChat, testConnection, listModels, friendlyHttpError };

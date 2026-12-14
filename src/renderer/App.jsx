@@ -31,6 +31,8 @@ export default function App() {
         {page === "chat" && (
           <Chat
             chat={chat}
+            settings={settings}
+            apply={apply}
             hasApiKey={!!settings?.hasApiKey}
             hasFolders={!!settings?.authorizedFolders?.length}
             goSettings={() => setPage("settings")}

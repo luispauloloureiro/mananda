@@ -79,7 +79,23 @@ export default function Settings({ settings, apply }) {
       </section>
 
       <section className="card">
-        <h3><FolderPlus size={16} /> Pastas autorizadas</h3>
+        <h3><FolderPlus size={16} /> Projetos</h3>
+        <p className="muted small">A pasta de cada projeto é autorizada automaticamente ao criá-lo.</p>
+        <ul className="folders">
+          {(settings.projects || []).map((p) => (
+            <li key={p.id}><span><strong>{p.name}</strong> <code>{p.folder}</code></span>
+              <button className="icon-btn" aria-label={`Remover projeto ${p.name}`} onClick={() => apply(window.mananda.projects.remove(p.id))}><X size={14} /></button>
+            </li>
+          ))}
+          {!(settings.projects || []).length && <li className="muted small">Nenhum projeto ainda.</li>}
+        </ul>
+        <button className="btn primary" onClick={async () => { const r = await apply(window.mananda.projects.create()); if (!r.ok) flash(false, r.error); }}>
+          <FolderPlus size={15} /> Novo projeto…
+        </button>
+      </section>
+
+      <section className="card">
+        <h3><FolderPlus size={16} /> Outras pastas autorizadas</h3>
         <p className="muted small">O Mananda só acessa arquivos e roda comandos dentro destas pastas.</p>
         <ul className="folders">
           {settings.authorizedFolders.map((f) => (

@@ -31,7 +31,7 @@ npm.cmd run dev      # Vite + Electron
 
 ## Autorizar pastas
 
-Em **Configurações → Pastas autorizadas → Autorizar pasta…**. Fora delas, nenhuma ferramenta de arquivo ou terminal funciona. Raiz de disco e pastas do sistema são recusadas.
+Em **Configurações → Projetos → Novo projeto…** você escolhe (ou cria) a pasta do projeto e ela já fica autorizada. Para outras pastas avulsas, use **Outras pastas autorizadas → Autorizar pasta…** quantas vezes quiser. Remover um projeto só tira a autorização; os arquivos não são apagados. Fora delas, nenhuma ferramenta de arquivo ou terminal funciona. Raiz de disco e pastas do sistema são recusadas.
 
 ## Teste manual guiado (Fase 1)
 
