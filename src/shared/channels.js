@@ -37,4 +37,7 @@ module.exports = {
   BROWSER_CLOSE: "browser:close",
   BROWSER_RESUME: "browser:resume",
   BROWSER_CLEAR_PROFILE: "browser:clearProfile",
+  BROWSER_SET_BOUNDS: "browser:setBounds",
+  BROWSER_SET_VISIBLE: "browser:setVisible",
+  BROWSER_NAVIGATE: "browser:navigate",
 };

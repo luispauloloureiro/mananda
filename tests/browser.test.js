@@ -64,3 +64,25 @@ describe("schemas das ferramentas browser", () => {
     expect(schemas.settingsPatch.parse({ browserAllowLocal: true })).toBeTruthy();
   });
 });
+
+describe("clampBounds — painel embutido", () => {
+  const { clampBounds } = require("../src/main/browser/browserPolicy.js");
+  it("mantém bounds válidos e arredonda", () => {
+    expect(clampBounds({ x: 600.4, y: 44.6, width: 500.5, height: 700 }, { width: 1180, height: 780 }))
+      .toEqual({ x: 600, y: 45, width: 501, height: 700 });
+  });
+  it("recorta o que passa da janela e rejeita área zero", () => {
+    expect(clampBounds({ x: -50, y: -10, width: 200, height: 100 }, { width: 800, height: 600 }))
+      .toEqual({ x: 0, y: 0, width: 150, height: 90 });
+    expect(clampBounds({ x: 900, y: 0, width: 200, height: 100 }, { width: 800, height: 600 })).toBeNull();
+    expect(clampBounds({ x: 0, y: 0, width: 0, height: 100 }, { width: 800, height: 600 })).toBeNull();
+    expect(clampBounds(null, { width: 800, height: 600 })).toBeNull();
+  });
+  it("schemas IPC do painel validam payload", () => {
+    expect(schemas.browserBounds.parse({ x: 1, y: 2, width: 300, height: 400 })).toBeTruthy();
+    expect(() => schemas.browserBounds.parse({ x: "1", y: 2, width: 300, height: 400 })).toThrow();
+    expect(schemas.browserVisible.parse({ visible: true })).toBeTruthy();
+    expect(schemas.browserNavigate.parse({ action: "back" })).toBeTruthy();
+    expect(() => schemas.browserNavigate.parse({ action: "home" })).toThrow();
+  });
+});

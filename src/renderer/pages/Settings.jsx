@@ -166,7 +166,7 @@ export default function Settings({ settings, apply }) {
 
       <section className="card">
         <h3>Browser embutido</h3>
-        <p className="muted small">O Mananda navega numa janela própria, com perfil persistente: você faz login uma vez nos sites e ele lê e interage com a sua aprovação. Ele nunca digita senha ou CAPTCHA.</p>
+        <p className="muted small">O Mananda navega num painel embutido ao lado do chat, com perfil persistente: você faz login uma vez nos sites e ele lê e interage com a sua aprovação. Ele nunca digita senha ou CAPTCHA.</p>
         <label className="check">
           <input type="checkbox" checked={!!settings.browserAllowLocal}
             onChange={(e) => apply(api.update({ browserAllowLocal: e.target.checked }))} />

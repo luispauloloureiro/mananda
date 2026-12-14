@@ -39,6 +39,9 @@ const CH = {
   BROWSER_CLOSE: "browser:close",
   BROWSER_RESUME: "browser:resume",
   BROWSER_CLEAR_PROFILE: "browser:clearProfile",
+  BROWSER_SET_BOUNDS: "browser:setBounds",
+  BROWSER_SET_VISIBLE: "browser:setVisible",
+  BROWSER_NAVIGATE: "browser:navigate",
 };
 
 const invoke = (channel) => (payload) => ipcRenderer.invoke(channel, payload);
@@ -100,6 +103,9 @@ contextBridge.exposeInMainWorld("mananda", {
     close: invoke(CH.BROWSER_CLOSE),
     resume: invoke(CH.BROWSER_RESUME),
     clearProfile: invoke(CH.BROWSER_CLEAR_PROFILE),
+    setBounds: (bounds) => ipcRenderer.invoke(CH.BROWSER_SET_BOUNDS, bounds),
+    setVisible: (visible) => ipcRenderer.invoke(CH.BROWSER_SET_VISIBLE, { visible }),
+    navigate: (action) => ipcRenderer.invoke(CH.BROWSER_NAVIGATE, { action }),
   },
   app: {
     openExternal: (url) => ipcRenderer.invoke(CH.APP_OPEN_EXTERNAL, { url }),

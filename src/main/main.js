@@ -26,6 +26,7 @@ const INDEX_FILE = path.join(__dirname, "..", "..", "dist", "renderer", "index.h
 const INDEX_URL = pathToFileURL(INDEX_FILE).toString();
 
 let win = null;
+let browserRef = null;
 let tray = null;
 let quitting = false;
 
@@ -109,6 +110,11 @@ function createWindow() {
   win.on("closed", () => {
     win = null;
   });
+  // Painel do browser embutido acompanha a janela principal
+  win.on("resize", () => browserRef?.applyBounds());
+  win.on("minimize", () => browserRef?.applyBounds());
+  win.on("restore", () => browserRef?.applyBounds());
+  win.on("show", () => { browserRef?.attachToHost(); browserRef?.applyBounds(); });
 
   if (DEV_URL) win.loadURL(DEV_URL);
   else win.loadFile(INDEX_FILE);
@@ -141,7 +147,8 @@ if (!gotLock) {
       n.show();
     };
 
-    const browser = new BrowserManager({ userData, settings, emit, notify });
+    const browser = new BrowserManager({ userData, settings, emit, notify, getHostWindow: () => win });
+    browserRef = browser;
     const scheduler = new Scheduler({
       tasks,
       onFire: (task) => {

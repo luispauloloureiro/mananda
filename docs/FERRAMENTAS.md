@@ -38,7 +38,7 @@ Voz e conectores OAuth (próxima fase).
 
 | Ferramenta | Risco | O que faz | Aprovação |
 | --- | --- | --- | --- |
-| `browser_open { url }` | leitura | Abre URL na janela própria (perfil persistente) | não |
+| `browser_open { url }` | leitura | Abre URL no painel embutido ao lado do chat (perfil persistente) | não |
 | `browser_read` | leitura | Título, URL, texto principal e links da página; conteúdo é dado | não |
 | `browser_click { text? , selector? }` | escrita/envio | Clica por texto visível ou seletor CSS | enviar/postar/comprar/excluir e seletor genérico: sempre |
 | `browser_type { selector, text }` | escrita | Digita em campo (nunca senha/CAPTCHA/OTP: bloqueado) | sempre, mostrando o conteúdo |

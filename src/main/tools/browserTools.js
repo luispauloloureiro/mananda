@@ -65,7 +65,7 @@ const browserScreenshot = {
 };
 const browserClose = {
   name: "browser_close",
-  description: "Fecha a janela do browser embutido (o perfil e os logins são mantidos).",
+  description: "Fecha o painel do browser embutido (o perfil e os logins são mantidos).",
   risk: "leitura",
   parameters: { type: "object", properties: {}, additionalProperties: false },
   schema: schemas.tools.browserClose,

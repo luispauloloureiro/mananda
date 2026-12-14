@@ -55,6 +55,7 @@ export function useChat() {
   useEffect(() => {
     refreshList();
     api().approvals.pending().then((r) => r.ok && setApprovals(r.data));
+    api().browser.state().then((r) => r.ok && setBrowserState(r.data));
   }, [refreshList]);
 
   useEffect(() => {

@@ -141,3 +141,20 @@ td.clip { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-spa
 .browser-url { max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.85; }
 .btn.small { padding:4px 10px; font-size:12px; }
 .screenshot img { max-width:640px; width:100%; border-radius:12px; border:1px solid rgba(127,127,127,.35); }
+
+/* Painel do browser embutido ao lado do chat */
+.browser-panel { flex: 1.35; min-width: 380px; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--bg2); }
+.browser-toolbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); min-height: 44px; }
+.browser-addr { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); background: var(--bg3); border-radius: 999px; padding: 5px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser-slot { flex: 1; min-height: 0; background: #fff; }
+.icon-btn.nav { color: var(--text); padding: 6px; }
+.icon-btn.nav:hover:not(:disabled) { color: var(--accent); }
+.icon-btn.nav:disabled { opacity: .35; cursor: default; }
+@media (max-width: 1150px) {
+  .convs { display: none; }
+}
+@media (max-width: 900px) {
+  .chat-layout { flex-direction: column; }
+  .thread { flex: 1; min-height: 0; }
+  .browser-panel { flex: none; height: 48%; min-width: 0; border-left: 0; border-top: 1px solid var(--line); }
+}

@@ -46,6 +46,6 @@ Escrita atômica: arquivo temporário + `rename`.
 
 ## Fase 3 — Browser embutido
 
-- `browser/browserManager.js`: janela própria do Electron com sessão persistente `persist:mananda-browser`; automação via `webContents.executeJavaScript` (decisão: sem Playwright, reaproveita o Chromium do Electron, sem download gigante). Estado (site, título, "aguardando você", ações recentes) é emitido ao chat; screenshots vão para `userData/screenshots` e aparecem na conversa.
+- `browser/browserManager.js`: painel WebContentsView embutido na janela principal, ao lado do chat, com sessão persistente `persist:mananda-browser`; automação via `webContents.executeJavaScript` (decisão: sem Playwright, reaproveita o Chromium do Electron, sem download gigante). Estado (site, título, "aguardando você", ações recentes) é emitido ao chat; screenshots vão para `userData/screenshots` e aparecem na conversa.
 - `browser/browserPolicy.js`: módulo puro de classificação de risco/aprovação, bloqueio de senha/CAPTCHA e validação de URL, coberto por testes sem rede nem login.
 - Ferramentas `browser_*` em `tools/browserTools.js` seguem o mesmo registro, validação zod, aprovação e log das demais.

@@ -29,7 +29,7 @@ function classifyBrowserAction({ action, selector, text, label } = {}) {
   }
   if (action === "type") {
     if (isBlockedField(selector) || isBlockedField(label))
-      return { risk: "escrita", forceAsk: true, blocked: true, reason: "O Mananda nunca digita senha, CAPTCHA ou código de verificação. Preencha você mesmo na janela do browser." };
+      return { risk: "escrita", forceAsk: true, blocked: true, reason: "O Mananda nunca digita senha, CAPTCHA ou código de verificação. Preencha você mesmo no painel do browser." };
     return { risk: "escrita", forceAsk: true, reason: "Digitar em formulário sempre exige aprovação." };
   }
   return { risk: "escrita", forceAsk: true, reason: "Ação desconhecida: aprovação por precaução." };
@@ -61,4 +61,24 @@ function formatBrowserRead({ url, title, text, links } = {}) {
   };
 }
 
-module.exports = { classifyBrowserAction, isSensitiveLabel, isBlockedField, validateBrowserUrl, formatBrowserRead, normalize };
+
+/** Ajusta bounds da view embutida para dentro da area de conteudo da janela. */
+function clampBounds(bounds, windowSize) {
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : NaN);
+  if (!bounds || !windowSize) return null;
+  const winW = Math.max(0, Math.round(num(windowSize.width)));
+  const winH = Math.max(0, Math.round(num(windowSize.height)));
+  const [rx, ry, rw, rh] = [num(bounds.x), num(bounds.y), num(bounds.width), num(bounds.height)];
+  if ([winW, winH, rx, ry, rw, rh].some(Number.isNaN)) return null;
+  const x1 = Math.min(Math.max(Math.round(rx), 0), winW);
+  const y1 = Math.min(Math.max(Math.round(ry), 0), winH);
+  const x2 = Math.min(Math.max(Math.round(rx + rw), 0), winW);
+  const y2 = Math.min(Math.max(Math.round(ry + rh), 0), winH);
+  const width = Math.max(0, x2 - x1);
+  const height = Math.max(0, y2 - y1);
+  if (width === 0 || height === 0) return null;
+  return { x: x1, y: y1, width, height };
+}
+
+module.exports = {
+  clampBounds, classifyBrowserAction, isSensitiveLabel, isBlockedField, validateBrowserUrl, formatBrowserRead, normalize };

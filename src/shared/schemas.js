@@ -111,6 +111,12 @@ const browserClick = z.object({
 const browserType = z.object({ selector: z.string().trim().min(1).max(500), text: z.string().max(5000) }).strict();
 const browserScreenshot = z.object({}).strict();
 const browserClose = z.object({}).strict();
+const browserBounds = z.object({
+  x: z.number().min(-10000).max(10000), y: z.number().min(-10000).max(10000),
+  width: z.number().min(0).max(10000), height: z.number().min(0).max(10000),
+}).strict();
+const browserVisible = z.object({ visible: z.boolean() }).strict();
+const browserNavigate = z.object({ action: z.enum(["back", "forward", "reload"]) }).strict();
 const memoryCreate = memorySave.extend({ source: z.enum(["user", "agent"]).optional() }).strict();
 const memoryUpdate = z.object({
   id, text: z.string().trim().min(1).max(2000).optional(),
@@ -141,6 +147,6 @@ module.exports = {
   activityList,
   exportReq,
   externalUrl,
-  attachment, memoryCreate, memoryUpdate, memoryList, taskCreate, taskUpdate,
+  attachment, browserBounds, browserVisible, browserNavigate, memoryCreate, memoryUpdate, memoryList, taskCreate, taskUpdate,
   tools: { fsList, fsRead, fsWrite, terminalRun, memorySave, memorySearch, memoryForget, taskSchedule, taskList, taskCancel, webFetch, webSearch, browserOpen, browserRead, browserClick, browserType, browserScreenshot, browserClose },
 };
