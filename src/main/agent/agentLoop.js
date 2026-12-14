@@ -12,7 +12,11 @@ const abortError = () => Object.assign(new Error("cancelado"), { name: "AbortErr
  * `history` já inclui a mensagem do usuário atual. `persist(msg)` grava cada nova mensagem.
  */
 async function runAgent({ conversationId, history, deps, signal, persist }) {
-  const { settings, secrets, emit, memories = [], streamImpl = streamChat } = deps;
+  const { settings, secrets, emit, streamImpl = streamChat } = deps;
+  const lastUser = [...history].reverse().find((m) => m.role === "user");
+  const lastUserText = typeof lastUser?.content === "string" ? lastUser.content
+    : Array.isArray(lastUser?.content) ? lastUser.content.filter((p) => p.type === "text").map((p) => p.text).join(" ") : "";
+  const memories = deps.memories ? deps.memories.forPrompt({ query: lastUserText }) : deps.memoryList || [];
   const cfg = settings.get();
   const apiKey = secrets.getApiKey();
   if (!apiKey) throw new LlmError("Nenhuma chave de API configurada. Abra Configurações e informe sua chave.", "auth");

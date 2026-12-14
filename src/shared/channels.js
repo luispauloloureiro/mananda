@@ -23,4 +23,13 @@ module.exports = {
   ACTIVITY_LIST: "activity:list",
   ACTIVITY_EXPORT: "activity:export",
   APP_OPEN_EXTERNAL: "app:openExternal",
+  MEMORY_LIST: "memories:list",
+  MEMORY_CREATE: "memories:create",
+  MEMORY_UPDATE: "memories:update",
+  MEMORY_DELETE: "memories:delete",
+  TASK_LIST: "tasks:list",
+  TASK_CREATE: "tasks:create",
+  TASK_UPDATE: "tasks:update",
+  TASK_DELETE: "tasks:delete",
+  TASK_HISTORY: "tasks:history",
 };

@@ -25,6 +25,15 @@ const CH = {
   ACTIVITY_LIST: "activity:list",
   ACTIVITY_EXPORT: "activity:export",
   APP_OPEN_EXTERNAL: "app:openExternal",
+  MEMORY_LIST: "memories:list",
+  MEMORY_CREATE: "memories:create",
+  MEMORY_UPDATE: "memories:update",
+  MEMORY_DELETE: "memories:delete",
+  TASK_LIST: "tasks:list",
+  TASK_CREATE: "tasks:create",
+  TASK_UPDATE: "tasks:update",
+  TASK_DELETE: "tasks:delete",
+  TASK_HISTORY: "tasks:history",
 };
 
 const invoke = (channel) => (payload) => ipcRenderer.invoke(channel, payload);
@@ -45,7 +54,7 @@ contextBridge.exposeInMainWorld("mananda", {
     remove: (id) => ipcRenderer.invoke(CH.PROJECT_REMOVE, { id }),
   },
   chat: {
-    send: (conversationId, text) => ipcRenderer.invoke(CH.CHAT_SEND, { conversationId, text }),
+    send: (conversationId, text, attachments) => ipcRenderer.invoke(CH.CHAT_SEND, { conversationId, text, attachments }),
     stop: invoke(CH.CHAT_STOP),
     onEvent: (cb) => {
       const listener = (_e, data) => cb(data);
@@ -66,6 +75,19 @@ contextBridge.exposeInMainWorld("mananda", {
   activity: {
     list: (filter) => ipcRenderer.invoke(CH.ACTIVITY_LIST, filter),
     export: (format) => ipcRenderer.invoke(CH.ACTIVITY_EXPORT, { format }),
+  },
+  memories: {
+    list: (filter) => ipcRenderer.invoke(CH.MEMORY_LIST, filter),
+    create: (data) => ipcRenderer.invoke(CH.MEMORY_CREATE, data),
+    update: (id, patch) => ipcRenderer.invoke(CH.MEMORY_UPDATE, { id, ...patch }),
+    remove: (id) => ipcRenderer.invoke(CH.MEMORY_DELETE, { id }),
+  },
+  tasks: {
+    list: invoke(CH.TASK_LIST),
+    create: (data) => ipcRenderer.invoke(CH.TASK_CREATE, data),
+    update: (id, patch) => ipcRenderer.invoke(CH.TASK_UPDATE, { id, ...patch }),
+    remove: (id) => ipcRenderer.invoke(CH.TASK_DELETE, { id }),
+    history: invoke(CH.TASK_HISTORY),
   },
   app: {
     openExternal: (url) => ipcRenderer.invoke(CH.APP_OPEN_EXTERNAL, { url }),

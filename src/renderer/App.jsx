@@ -1,13 +1,17 @@
 import React, { useState } from "react";
-import { MessageSquare, Activity as ActivityIcon, Settings as SettingsIcon } from "lucide-react";
+import { MessageSquare, Activity as ActivityIcon, Settings as SettingsIcon, Brain, AlarmClock } from "lucide-react";
 import Chat from "./pages/Chat.jsx";
 import Activity from "./pages/Activity.jsx";
 import Settings from "./pages/Settings.jsx";
+import Memory from "./pages/Memory.jsx";
+import Tasks from "./pages/Tasks.jsx";
 import { useChat } from "./hooks/useChat.js";
 import { useSettings } from "./hooks/useSettings.js";
 
 const NAV = [
   { id: "chat", label: "Chat", icon: MessageSquare },
+  { id: "memory", label: "Memória", icon: Brain },
+  { id: "tasks", label: "Tarefas", icon: AlarmClock },
   { id: "activity", label: "Atividade", icon: ActivityIcon },
   { id: "settings", label: "Configurações", icon: SettingsIcon },
 ];
@@ -38,6 +42,8 @@ export default function App() {
             goSettings={() => setPage("settings")}
           />
         )}
+        {page === "memory" && <Memory settings={settings} />}
+        {page === "tasks" && <Tasks />}
         {page === "activity" && <Activity />}
         {page === "settings" && <Settings settings={settings} apply={apply} />}
       </main>

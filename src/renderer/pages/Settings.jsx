@@ -2,10 +2,18 @@ import React, { useEffect, useState } from "react";
 import { KeyRound, FolderPlus, X, PlugZap, Check } from "lucide-react";
 
 const TOOLS = [
-  { name: "fs_list", label: "Listar pastas", fixed: false },
-  { name: "fs_read", label: "Ler arquivos", fixed: false },
-  { name: "fs_write", label: "Escrever arquivos", fixed: false },
+  { name: "fs_list", label: "Listar pastas", fixed: false, def: "allow" },
+  { name: "fs_read", label: "Ler arquivos", fixed: false, def: "allow" },
+  { name: "fs_write", label: "Escrever arquivos", fixed: false, def: "ask" },
   { name: "terminal_run", label: "Terminal (sempre pergunta)", fixed: true },
+  { name: "memory_save", label: "Salvar memórias", fixed: false, def: "ask" },
+  { name: "memory_search", label: "Buscar memórias", fixed: false, def: "allow" },
+  { name: "memory_forget", label: "Apagar memórias (sempre pergunta)", fixed: true },
+  { name: "task_schedule", label: "Agendar lembretes/tarefas", fixed: false, def: "ask" },
+  { name: "task_list", label: "Listar tarefas", fixed: false, def: "allow" },
+  { name: "task_cancel", label: "Cancelar tarefas (sempre pergunta)", fixed: true },
+  { name: "web_fetch", label: "Ler páginas web", fixed: false, def: "allow" },
+  { name: "web_search", label: "Buscar na web", fixed: false, def: "allow" },
 ];
 
 export default function Settings({ settings, apply }) {
@@ -118,7 +126,7 @@ export default function Settings({ settings, apply }) {
             {t.fixed ? <span className="muted small">sempre pergunta</span> : (
               <select
                 aria-label={t.label}
-                value={settings.toolPermissions[t.name] || (t.name === "fs_write" ? "ask" : "allow")}
+                value={settings.toolPermissions[t.name] || t.def || "allow"}
                 onChange={(e) => apply(api.update({ toolPermissions: { ...settings.toolPermissions, [t.name]: e.target.value } }))}
               >
                 <option value="allow">Permitir</option>
@@ -128,6 +136,26 @@ export default function Settings({ settings, apply }) {
             )}
           </div>
         ))}
+      </section>
+
+      <section className="card">
+        <h3>Memória, web e atalho</h3>
+        <label className="check">
+          <input type="checkbox" checked={!!settings.autoSaveMemories}
+            onChange={(e) => apply(api.update({ autoSaveMemories: e.target.checked }))} />
+          Salvar memórias automaticamente (sem pedir aprovação)
+        </label>
+        <label>URL do provedor de busca (precisa conter {"{query}"})
+          <input defaultValue={settings.searchUrl} key={settings.searchUrl} spellCheck={false}
+            onBlur={async (e) => { const r = await apply(api.update({ searchUrl: e.target.value })); flash(r.ok, r.ok ? "Busca atualizada." : r.error); }} />
+        </label>
+        <label>Atalho global para mostrar/ocultar (ex.: CommandOrControl+Shift+M)
+          <input defaultValue={settings.globalShortcut} key={settings.globalShortcut} spellCheck={false}
+            onBlur={async (e) => { const r = await apply(api.update({ globalShortcut: e.target.value })); flash(r.ok, r.ok ? "Atalho atualizado." : r.error); }} />
+        </label>
+        {settings.shortcutRegistered === false && (
+          <p className="muted small">Atenção: o atalho atual não pôde ser registrado (pode estar em uso por outro programa). Escolha outro acima.</p>
+        )}
       </section>
 
       <section className="card">

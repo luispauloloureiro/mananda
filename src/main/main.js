@@ -1,4 +1,4 @@
-const { app, BrowserWindow, safeStorage, shell, globalShortcut } = require("electron");
+const { app, BrowserWindow, safeStorage, shell, globalShortcut, Notification } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -6,6 +6,11 @@ const C = require("../shared/channels");
 const { setTrustedCheck } = require("./ipc/handle");
 const { registerSettingsIpc } = require("./ipc/settingsIpc");
 const { registerChatIpc } = require("./ipc/chatIpc");
+const { registerPhase2Ipc } = require("./ipc/phase2Ipc");
+const { MemoryStore } = require("./storage/memories");
+const { TaskStore } = require("./storage/tasks");
+const { Scheduler } = require("./scheduler/scheduler");
+const { runAgent } = require("./agent/agentLoop");
 const { SettingsStore } = require("./storage/settings");
 const { ConversationStore } = require("./storage/conversations");
 const { ActivityLog } = require("./storage/activityLog");
@@ -41,6 +46,22 @@ function showWindow() {
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
+}
+
+function toggleWindow() {
+  if (win && win.isVisible() && win.isFocused()) win.hide();
+  else showWindow();
+}
+
+let shortcutRegistered = true;
+function registerShortcut(accelerator) {
+  globalShortcut.unregisterAll();
+  try {
+    shortcutRegistered = globalShortcut.register(accelerator || "CommandOrControl+Shift+M", toggleWindow);
+  } catch {
+    shortcutRegistered = false;
+  }
+  return shortcutRegistered;
 }
 
 function createWindow() {
@@ -103,15 +124,71 @@ if (!gotLock) {
     const secrets = new SecretStore(userData, safeStorage);
     const conversations = new ConversationStore(userData);
     const activity = new ActivityLog(userData);
+    const memories = new MemoryStore(userData);
+    const tasks = new TaskStore(userData);
 
     const emit = (event) => {
       if (win && !win.isDestroyed()) win.webContents.send(C.CHAT_EVENT, event);
     };
     const approvals = new ApprovalManager({ emit });
 
+    const notify = (title, body) => {
+      if (!Notification.isSupported()) return;
+      const n = new Notification({ title, body });
+      n.on("click", showWindow);
+      n.show();
+    };
+
+    const scheduler = new Scheduler({
+      tasks,
+      onFire: (task) => {
+        activity.add({
+          tool: task.kind === "agent_task" ? "task_agent" : "task_reminder",
+          args: { id: task.id, title: task.title },
+          permission: "agendado pelo usuário",
+          status: "ok",
+          result: `Disparou: ${task.title}`,
+          conversationId: null,
+        });
+        emit({ type: "task_fired", task: { id: task.id, title: task.title, kind: task.kind } });
+        if (task.kind !== "agent_task") {
+          notify("Mananda — lembrete", task.title);
+          return;
+        }
+        // Tarefa do agente: conversa própria; ações sensíveis esperam aprovação.
+        const conv = conversations.create();
+        conversations.rename(conv.id, `Agendada: ${task.title}`);
+        conversations.append(conv.id, { role: "user", content: task.prompt || task.title });
+        notify("Mananda — tarefa agendada", `Executando: ${task.title}`);
+        emit({ type: "run_start", conversationId: conv.id });
+        const ctrl = new AbortController();
+        runAgent({
+          conversationId: conv.id,
+          history: conversations.get(conv.id).messages,
+          deps: { settings, secrets, approvals, activity, emit, memories, tasks, scheduler },
+          signal: ctrl.signal,
+          persist: (m) => conversations.append(conv.id, m),
+        }).catch((e) => {
+          if (e?.name !== "AbortError") emit({ type: "error", conversationId: conv.id, text: e?.message || "Erro na tarefa agendada." });
+        }).finally(() => {
+          emit({ type: "run_end", conversationId: conv.id, title: conversations.get(conv.id)?.title });
+          notify("Mananda — tarefa concluída", task.title);
+        });
+      },
+    });
+
     setTrustedCheck(isTrustedUrl);
-    registerSettingsIpc({ settings, secrets });
-    registerChatIpc({ settings, secrets, conversations, activity, approvals, emit });
+    registerSettingsIpc({
+      settings,
+      secrets,
+      shortcutStatus: () => shortcutRegistered,
+      onSettingsChanged: (patch) => {
+        if (patch.globalShortcut) registerShortcut(patch.globalShortcut);
+      },
+    });
+    registerChatIpc({ settings, secrets, conversations, activity, approvals, emit, memories, tasks, scheduler });
+    registerPhase2Ipc({ memories, tasks, scheduler });
+    scheduler.start();
 
     createWindow();
     tray = createTray({
@@ -121,7 +198,7 @@ if (!gotLock) {
         app.quit();
       },
     });
-    globalShortcut.register("CommandOrControl+Shift+M", showWindow);
+    registerShortcut(settings.get().globalShortcut);
   });
 
   app.on("before-quit", () => {

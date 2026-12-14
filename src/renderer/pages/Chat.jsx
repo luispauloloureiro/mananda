@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Send, Square, Plus, Trash2, Search, Sparkles } from "lucide-react";
+import { Send, Square, Plus, Trash2, Search, Sparkles, Paperclip, X, FileText } from "lucide-react";
 import Markdown from "../components/Markdown.jsx";
 import ToolCard from "../components/ToolCard.jsx";
 import ApprovalCard from "../components/ApprovalCard.jsx";
@@ -7,14 +7,36 @@ import ModelPicker from "../components/ModelPicker.jsx";
 
 const SUGGESTIONS = [
   "Liste os arquivos da minha pasta autorizada e crie um resumo.txt",
-  "O que você consegue fazer por mim?",
-  "Mostre a versão do Node com o terminal",
+  "Lembra que meu cliente principal é…",
+  "Me lembra amanhã às 9h de…",
+  "Busque na web as novidades de hoje sobre…",
 ];
+
+function readAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goSettings }) {
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
+  const [attachments, setAttachments] = useState([]);
+  const [dragging, setDragging] = useState(false);
   const endRef = useRef(null);
+  const fileRef = useRef(null);
+
+  const addFiles = async (files) => {
+    const list = [...files].slice(0, 5 - attachments.length);
+    const read = [];
+    for (const f of list) {
+      read.push({ name: f.name, mime: f.type || "application/octet-stream", size: f.size, dataBase64: await readAsBase64(f) });
+    }
+    setAttachments((p) => [...p, ...read].slice(0, 5));
+  };
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -27,9 +49,11 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
 
   const submit = () => {
     const v = text.trim();
-    if (!v || chat.running) return;
+    if ((!v && attachments.length === 0) || chat.running) return;
     setText("");
-    chat.send(v);
+    const atts = attachments;
+    setAttachments([]);
+    chat.send(v || "Analise o anexo, por favor.", atts);
   };
 
   return (
@@ -57,7 +81,12 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
         </div>
       </aside>
 
-      <section className="thread">
+      <section
+        className={"thread" + (dragging ? " dragging" : "")}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
+      >
         <div className="thread-bar">
           <ModelPicker settings={settings} apply={apply} disabled={chat.running} />
         </div>
@@ -93,6 +122,13 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
             ) : (
               <div key={i} className={"bubble " + it.kind}>
                 {it.kind === "assistant" ? <Markdown text={it.text || "…"} /> : <p>{it.text}</p>}
+                {(it.attachments || []).length > 0 && (
+                  <div className="att-list">
+                    {it.attachments.map((a, j) => (
+                      <span className="att-chip" key={j}><FileText size={12} /> {a.name}{a.size ? ` (${Math.max(1, Math.round(a.size / 1024))} KB)` : ""}</span>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           )}
@@ -103,7 +139,23 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
           <div ref={endRef} />
         </div>
 
+        {attachments.length > 0 && (
+          <div className="att-bar">
+            {attachments.map((a, i) => (
+              <span className="att-chip" key={i}>
+                <FileText size={12} /> {a.name} ({Math.max(1, Math.round(a.size / 1024))} KB)
+                <button className="icon-btn" aria-label={`Remover ${a.name}`} onClick={() => setAttachments(attachments.filter((_x, j) => j !== i))}><X size={12} /></button>
+              </span>
+            ))}
+          </div>
+        )}
         <div className="composer">
+          <input ref={fileRef} type="file" multiple hidden
+            accept="image/png,image/jpeg,image/gif,image/webp,.txt,.md,.json,.csv,.log,.js,.jsx,.ts,.tsx,.py,.html,.css,.xml,.yml,.yaml,.sql"
+            onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+          <button className="btn attach" onClick={() => fileRef.current?.click()} disabled={chat.running || attachments.length >= 5} aria-label="Anexar arquivo" title="Anexar texto ou imagem (ou arraste para cá)">
+            <Paperclip size={16} />
+          </button>
           {chat.running && (
             <button className="btn danger stop" onClick={chat.stop}>
               <Square size={14} /> Parar tudo
@@ -122,7 +174,7 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
             rows={2}
             aria-label="Mensagem"
           />
-          <button className="btn primary send" onClick={submit} disabled={chat.running || !text.trim()} aria-label="Enviar">
+          <button className="btn primary send" onClick={submit} disabled={chat.running || (!text.trim() && attachments.length === 0)} aria-label="Enviar">
             <Send size={16} />
           </button>
         </div>

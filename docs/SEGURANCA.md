@@ -40,3 +40,10 @@ Todos os comandos rodam com `cwd` em pasta autorizada, timeout de 60 s e saída 
 ## Distribuição
 
 Sem assinatura de código por enquanto, o SmartScreen avisará na instalação (Mais informações → Executar assim mesmo).
+
+## Fase 2
+
+- **Memória**: textos que parecem segredo (chaves, tokens, senhas) são recusados; salvar pede aprovação por padrão e apagar sempre mostra o texto no cartão.
+- **Web anti-SSRF**: só http(s) público; localhost, faixas privadas/reservadas e nomes que resolvem para rede privada são bloqueados, inclusive após redirects. Timeout de 20 s e limite de texto.
+- **Anexos**: tipo e tamanho validados no main (texto até 200 KB, imagem até 5 MB, máx. 5 por mensagem); anexo nunca é executado e o caminho local não é enviado ao modelo.
+- **Tarefas agendadas**: rodam com as mesmas permissões do chat; ação sensível agendada espera aprovação na interface, nunca executa sozinha.

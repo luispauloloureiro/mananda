@@ -2,7 +2,12 @@ const MAX_CONTEXT_CHARS = 60000;
 const MAX_TOOL_RESULT_CHARS = 12000;
 
 function sizeOf(m) {
-  return (typeof m.content === "string" ? m.content.length : 0) + (m.tool_calls ? JSON.stringify(m.tool_calls).length : 0);
+  let n = 0;
+  if (typeof m.content === "string") n += m.content.length;
+  else if (Array.isArray(m.content)) {
+    for (const p of m.content) n += p.type === "text" ? (p.text || "").length : 1000; // imagem: custo fixo aproximado
+  }
+  return n + (m.tool_calls ? JSON.stringify(m.tool_calls).length : 0);
 }
 
 /** Remove campos internos (ts) e deixa só o que a API aceita. */

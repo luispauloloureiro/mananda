@@ -27,9 +27,19 @@
 | `secrets.json` | chave de API criptografada com `safeStorage` |
 | `conversations.json` | conversas no formato OpenAI |
 | `activity.jsonl` | log de atividades |
+| `memories.json` | memórias persistentes (versionado) |
+| `tasks.json` | lembretes/tarefas e histórico de disparos (versionado) |
 
 Escrita atômica: arquivo temporário + `rename`.
 
 ## Parar tudo
 
 `chat:stop` aborta o `AbortController` da conversa: cancela o streaming, resolve aprovações pendentes como "cancelado" e encerra a árvore de processos do comando em execução (`taskkill /T /F`).
+
+## Fase 2
+
+- **Memória** (`storage/memories.js`): globais e por projeto, deduplicação, rejeição de segredos, busca por termos/etiquetas e injeção no system prompt limitada a 20 itens / 3000 caracteres, rotulada como contexto do usuário.
+- **Agendador** (`scheduler/`): cálculo puro de próxima execução no fuso local (único/diário/semanal); vencidos com o app fechado disparam uma vez ao abrir. Lembrete vira notificação do Windows; tarefa do agente roda pelo loop numa conversa "Agendada: …", com as mesmas aprovações.
+- **Web** (`tools/webCore.js`): `web_fetch` com anti-SSRF (bloqueia localhost, IPs privados e DNS que resolve para rede privada, inclusive em redirects), extração de texto e timeout; `web_search` com provedor configurável por URL com `{query}` (padrão DuckDuckGo HTML, sem chave). Conteúdo externo é dado, nunca instrução; fontes citadas.
+- **Anexos** (`attachments.js`): texto (até 200 KB) vira contexto rotulado; imagem (até 5 MB) vai como `image_url` com data URL. Validação de tipo/tamanho no main; caminho do arquivo não vai ao modelo.
+- **Atalho global** configurável (padrão Ctrl+Shift+M) mostra/oculta a janela; falha de registro é avisada em Configurações.

@@ -5,21 +5,23 @@ const S = require("../../shared/schemas");
 const { handle } = require("./handle");
 const { runAgent } = require("../agent/agentLoop");
 const { redact } = require("../security/secrets");
+const { buildUserContent } = require("../attachments");
 
 function friendlyError(e) {
   if (e?.name === "AbortError") return null;
   return redact(e?.message || "Erro inesperado.");
 }
 
-function registerChatIpc({ settings, secrets, conversations, activity, approvals, emit }) {
+function registerChatIpc({ settings, secrets, conversations, activity, approvals, emit, memories, tasks, scheduler }) {
   const running = new Map(); // conversationId -> AbortController
 
-  handle(C.CHAT_SEND, S.chatSend, async ({ conversationId, text }) => {
+  handle(C.CHAT_SEND, S.chatSend, async ({ conversationId, text, attachments }) => {
     let conv = conversationId ? conversations.get(conversationId) : null;
     if (!conv) conv = conversations.create();
     if (running.has(conv.id)) throw new Error("Esta conversa já está em andamento.");
 
-    conversations.append(conv.id, { role: "user", content: text });
+    const built = buildUserContent(text, attachments || []);
+    conversations.append(conv.id, { role: "user", content: built.content, attachments: built.attachments });
     const ctrl = new AbortController();
     running.set(conv.id, ctrl);
     emit({ type: "run_start", conversationId: conv.id });
@@ -30,7 +32,7 @@ function registerChatIpc({ settings, secrets, conversations, activity, approvals
         await runAgent({
           conversationId: conv.id,
           history: conversations.get(conv.id).messages,
-          deps: { settings, secrets, approvals, activity, emit },
+          deps: { settings, secrets, approvals, activity, emit, memories, tasks, scheduler },
           signal: ctrl.signal,
           persist: (m) => conversations.append(conv.id, m),
         });

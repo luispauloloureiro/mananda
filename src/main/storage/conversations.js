@@ -35,7 +35,11 @@ class ConversationStore {
       .filter((c) => {
         if (!q) return true;
         if (c.title.toLowerCase().includes(q)) return true;
-        return c.messages.some((m) => typeof m.content === "string" && m.content.toLowerCase().includes(q));
+        return c.messages.some((m) => {
+          const text = typeof m.content === "string" ? m.content
+            : Array.isArray(m.content) ? m.content.filter((p) => p.type === "text").map((p) => p.text).join(" ") : "";
+          return text.toLowerCase().includes(q);
+        });
       })
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .map(({ id, title, createdAt, updatedAt, messages }) => ({ id, title, createdAt, updatedAt, count: messages.length }));
@@ -46,8 +50,10 @@ class ConversationStore {
     if (!conv) return;
     conv.messages.push({ ...message, ts: Date.now() });
     conv.updatedAt = Date.now();
-    if (conv.title === "Nova conversa" && message.role === "user" && typeof message.content === "string") {
-      conv.title = autoTitle(message.content);
+    if (conv.title === "Nova conversa" && message.role === "user") {
+      const text = typeof message.content === "string" ? message.content
+        : Array.isArray(message.content) ? message.content.filter((p) => p.type === "text").map((p) => p.text).join(" ") : "";
+      if (text) conv.title = autoTitle(text.split("\n\n[Anexo do usuário:")[0]);
     }
     this._save();
   }

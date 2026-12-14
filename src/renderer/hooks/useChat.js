@@ -7,7 +7,11 @@ export function toDisplay(messages) {
   const items = [];
   const byCall = new Map();
   for (const m of messages || []) {
-    if (m.role === "user") items.push({ kind: "user", text: m.content });
+    if (m.role === "user") {
+      const text = typeof m.content === "string" ? m.content
+        : Array.isArray(m.content) ? m.content.filter((p) => p.type === "text").map((p) => p.text).join("\n") : "";
+      items.push({ kind: "user", text: text.split("\n\n[Anexo do usuário:")[0], attachments: m.attachments || [] });
+    }
     else if (m.role === "assistant") {
       if (m.content) items.push({ kind: "assistant", text: m.content });
       for (const tc of m.tool_calls || []) {
@@ -110,10 +114,10 @@ export function useChat() {
     return off;
   }, [refreshList]);
 
-  const send = useCallback(async (text) => {
+  const send = useCallback(async (text, attachments = []) => {
     setError("");
-    setItems((p) => [...p, { kind: "user", text }]);
-    const r = await api().chat.send(convRef.current, text);
+    setItems((p) => [...p, { kind: "user", text, attachments: attachments.map((a) => ({ name: a.name, size: a.size })) }]);
+    const r = await api().chat.send(convRef.current, text, attachments.length ? attachments : undefined);
     if (!r.ok) {
       setError(r.error);
       return;

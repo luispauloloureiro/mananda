@@ -10,6 +10,9 @@ const DEFAULTS = {
   projects: [],
   toolPermissions: {},
   alwaysAllow: [],
+  autoSaveMemories: false,
+  searchUrl: "https://lite.duckduckgo.com/lite/?q={query}",
+  globalShortcut: "CommandOrControl+Shift+M",
 };
 
 class SettingsStore {

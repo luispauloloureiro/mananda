@@ -27,7 +27,7 @@ export default function Activity() {
       <div className="row filters">
         <select aria-label="Filtrar por ferramenta" value={tool} onChange={(e) => setTool(e.target.value)}>
           <option value="">Todas as ferramentas</option>
-          {["fs_list", "fs_read", "fs_write", "terminal_run"].map((t) => <option key={t}>{t}</option>)}
+          {["fs_list", "fs_read", "fs_write", "terminal_run", "memory_save", "memory_search", "memory_forget", "task_schedule", "task_list", "task_cancel", "web_fetch", "web_search", "task_reminder", "task_agent"].map((t) => <option key={t}>{t}</option>)}
         </select>
         <select aria-label="Filtrar por status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Todos os status</option>

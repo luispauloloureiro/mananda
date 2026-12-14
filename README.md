@@ -2,7 +2,7 @@
 
 Agente pessoal de IA para desktop (Windows 10/11). Conversa em português, usa ferramentas no seu computador **com a sua permissão**, mantém conversas salvas e registra tudo em um log auditável.
 
-> Estado atual: **Fase 1 (MVP)**. Veja o roteiro de fases abaixo.
+> Estado atual: **Fase 2** (memória, lembretes/tarefas, web e anexos). Veja o roteiro de fases abaixo.
 
 ## Como rodar em desenvolvimento
 
@@ -43,6 +43,14 @@ Em **Configurações → Projetos → Novo projeto…** você escolhe (ou cria) 
 6. Abra **Atividade**: todas as ações aparecem com permissão, status e resultado. Teste filtros e exportar CSV/JSON.
 7. Feche a janela: o app continua na bandeja. `Ctrl+Shift+M` reabre.
 
+## Teste manual guiado (Fase 2)
+
+1. No Chat: *"Lembra que meu cliente principal é a Marcenaria X"* → aprove o cartão. Feche e reabra o app e pergunte *"Quem é meu cliente principal?"* — ele responde certo. Confira/apague na tela **Memória**.
+2. *"Me lembra daqui a 2 minutos de testar o Mananda"* → minimize para a bandeja; a notificação do Windows chega no horário. Veja o disparo em **Tarefas** e em **Atividade**.
+3. *"Resuma esta página: <URL pública>"* → ele lê com `web_fetch` e cita a fonte. Pedir `http://localhost` é bloqueado com explicação.
+4. Anexe um `.txt` (botão de clipe ou arrastando) e peça um resumo. Anexo grande demais é recusado com mensagem clara.
+5. `Ctrl+Shift+M` mostra/oculta a janela (configurável em Configurações).
+
 ## Arquitetura resumida
 
 - `src/main` — processo principal: LLM, ferramentas, disco, terminal, segredos. Nada sensível sai daqui.
@@ -61,7 +69,7 @@ Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), [docs/SEGURANCA.md](docs
 ## Roteiro
 
 - [x] **Fase 1** — MVP: chat com streaming, loop do agente, fs_list/fs_read/fs_write/terminal_run com aprovação, pathGuard, log, conversas.
-- [ ] **Fase 2** — memória, lembretes/tarefas, web_fetch/web_search, atalho global, anexos.
+- [x] **Fase 2** — memória persistente com tela própria, lembretes/tarefas agendadas com notificação, web_fetch/web_search com fontes, anexos no chat, atalho global configurável.
 - [ ] **Fase 3** — Playwright, voz, conectores OAuth.
 - [ ] **Fase 4** — instalador NSIS, atualização automática.
 
