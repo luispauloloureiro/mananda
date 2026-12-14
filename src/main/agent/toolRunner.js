@@ -45,7 +45,7 @@ async function runToolCall(call, deps, signal) {
   emit({ type: "tool_call", conversationId, id: call.id, name, risk: tool.risk, args });
 
   const cfg = settings.get();
-  const ctx = { folders: cfg.authorizedFolders, conversationId, settings: cfg, memories: deps.memories, tasks: deps.tasks, scheduler: deps.scheduler, fetchImpl: deps.fetchImpl, lookup: deps.lookup };
+  const ctx = { folders: cfg.authorizedFolders, conversationId, settings: cfg, memories: deps.memories, tasks: deps.tasks, scheduler: deps.scheduler, fetchImpl: deps.fetchImpl, lookup: deps.lookup, browser: deps.browser };
   let prep;
   try {
     prep = tool.prepare(args, ctx);

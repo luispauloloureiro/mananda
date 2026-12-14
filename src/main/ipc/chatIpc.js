@@ -12,7 +12,7 @@ function friendlyError(e) {
   return redact(e?.message || "Erro inesperado.");
 }
 
-function registerChatIpc({ settings, secrets, conversations, activity, approvals, emit, memories, tasks, scheduler }) {
+function registerChatIpc({ settings, secrets, conversations, activity, approvals, emit, memories, tasks, scheduler, browser }) {
   const running = new Map(); // conversationId -> AbortController
 
   handle(C.CHAT_SEND, S.chatSend, async ({ conversationId, text, attachments }) => {
@@ -32,7 +32,7 @@ function registerChatIpc({ settings, secrets, conversations, activity, approvals
         await runAgent({
           conversationId: conv.id,
           history: conversations.get(conv.id).messages,
-          deps: { settings, secrets, approvals, activity, emit, memories, tasks, scheduler },
+          deps: { settings, secrets, approvals, activity, emit, memories, tasks, scheduler, browser },
           signal: ctrl.signal,
           persist: (m) => conversations.append(conv.id, m),
         });
@@ -54,6 +54,7 @@ function registerChatIpc({ settings, secrets, conversations, activity, approvals
   handle(C.CHAT_STOP, null, () => {
     for (const ctrl of running.values()) ctrl.abort();
     approvals.cancelAll();
+    browser?.stop();
   });
 
   handle(C.APPROVAL_RESPOND, S.approvalRespond, ({ id, decision, always }) => {

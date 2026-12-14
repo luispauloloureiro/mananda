@@ -34,6 +34,11 @@ const CH = {
   TASK_UPDATE: "tasks:update",
   TASK_DELETE: "tasks:delete",
   TASK_HISTORY: "tasks:history",
+  BROWSER_STATE: "browser:state",
+  BROWSER_FOCUS: "browser:focus",
+  BROWSER_CLOSE: "browser:close",
+  BROWSER_RESUME: "browser:resume",
+  BROWSER_CLEAR_PROFILE: "browser:clearProfile",
 };
 
 const invoke = (channel) => (payload) => ipcRenderer.invoke(channel, payload);
@@ -88,6 +93,13 @@ contextBridge.exposeInMainWorld("mananda", {
     update: (id, patch) => ipcRenderer.invoke(CH.TASK_UPDATE, { id, ...patch }),
     remove: (id) => ipcRenderer.invoke(CH.TASK_DELETE, { id }),
     history: invoke(CH.TASK_HISTORY),
+  },
+  browser: {
+    state: invoke(CH.BROWSER_STATE),
+    focus: invoke(CH.BROWSER_FOCUS),
+    close: invoke(CH.BROWSER_CLOSE),
+    resume: invoke(CH.BROWSER_RESUME),
+    clearProfile: invoke(CH.BROWSER_CLEAR_PROFILE),
   },
   app: {
     openExternal: (url) => ipcRenderer.invoke(CH.APP_OPEN_EXTERNAL, { url }),

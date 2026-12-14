@@ -43,6 +43,7 @@ export function useChat() {
   const [approvals, setApprovals] = useState([]);
   const [error, setError] = useState("");
   const [convs, setConvs] = useState([]);
+  const [browserState, setBrowserState] = useState(null);
   const convRef = useRef(null);
   convRef.current = conversationId;
 
@@ -60,6 +61,11 @@ export function useChat() {
     const off = api().chat.onEvent((ev) => {
       if (ev.conversationId && convRef.current && ev.conversationId !== convRef.current) {
         if (ev.type === "run_end") refreshList();
+        return;
+      }
+      if (ev.type === "browser_state") { setBrowserState(ev.state); return; }
+      if (ev.type === "browser_screenshot") {
+        setItems((p) => [...p, { kind: "screenshot", dataUrl: ev.dataUrl, path: ev.path }]);
         return;
       }
       switch (ev.type) {
@@ -153,5 +159,5 @@ export function useChat() {
 
   const respond = useCallback((id, decision, always) => api().approvals.respond(id, decision, always), []);
 
-  return { conversationId, items, running, approvals, error, convs, send, stop, open, newChat, remove, respond, refreshList };
+  return { conversationId, items, running, approvals, error, convs, browserState, send, stop, open, newChat, remove, respond, refreshList };
 }

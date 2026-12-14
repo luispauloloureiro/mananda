@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Send, Square, Plus, Trash2, Search, Sparkles, Paperclip, X, FileText } from "lucide-react";
+import { Send, Square, Plus, Trash2, Search, Sparkles, Paperclip, X, FileText, Globe, MonitorUp, XCircle, CheckCircle2 } from "lucide-react";
 import Markdown from "../components/Markdown.jsx";
 import ToolCard from "../components/ToolCard.jsx";
 import ApprovalCard from "../components/ApprovalCard.jsx";
@@ -89,6 +89,26 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
       >
         <div className="thread-bar">
           <ModelPicker settings={settings} apply={apply} disabled={chat.running} />
+          {chat.browserState?.active && (
+            <div className="browser-bar" role="status">
+              <Globe size={14} />
+              <span className="browser-url" title={chat.browserState.url}>
+                {chat.browserState.title || chat.browserState.url}
+              </span>
+              {chat.browserState.waiting && <span className="pill expirado">aguardando você (senha/CAPTCHA)</span>}
+              {chat.browserState.waiting && (
+                <button className="btn small" onClick={() => window.mananda.browser.resume()}>
+                  <CheckCircle2 size={13} /> Já fiz login
+                </button>
+              )}
+              <button className="btn small" onClick={() => window.mananda.browser.focus()}>
+                <MonitorUp size={13} /> Mostrar browser
+              </button>
+              <button className="btn small" onClick={() => window.mananda.browser.close()}>
+                <XCircle size={13} /> Encerrar
+              </button>
+            </div>
+          )}
         </div>
         <div className="messages" role="log" aria-live="polite">
           {chat.items.length === 0 && (
@@ -115,7 +135,9 @@ export default function Chat({ chat, settings, apply, hasApiKey, hasFolders, goS
             </div>
           )}
           {chat.items.map((it, i) =>
-            it.kind === "tool" ? (
+            it.kind === "screenshot" ? (
+              <div key={i} className="screenshot"><img src={it.dataUrl} alt="Captura do browser" /></div>
+            ) : it.kind === "tool" ? (
               <ToolCard key={it.id || i} item={it} />
             ) : it.kind === "notice" ? (
               <div key={i} className="notice">{it.text}</div>

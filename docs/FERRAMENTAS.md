@@ -32,4 +32,15 @@ Formato OpenAI (`tools`, `tool_calls`, `role: "tool"`). **Fallback**: se o gatew
 
 ## Próximas fases
 
-`browser_*` com Playwright, voz e conectores OAuth (Fase 3).
+Voz e conectores OAuth (próxima fase).
+
+## Browser embutido (Fase 3)
+
+| Ferramenta | Risco | O que faz | Aprovação |
+| --- | --- | --- | --- |
+| `browser_open { url }` | leitura | Abre URL na janela própria (perfil persistente) | não |
+| `browser_read` | leitura | Título, URL, texto principal e links da página; conteúdo é dado | não |
+| `browser_click { text? , selector? }` | escrita/envio | Clica por texto visível ou seletor CSS | enviar/postar/comprar/excluir e seletor genérico: sempre |
+| `browser_type { selector, text }` | escrita | Digita em campo (nunca senha/CAPTCHA/OTP: bloqueado) | sempre, mostrando o conteúdo |
+| `browser_screenshot` | leitura | Captura a página, salva em `userData/screenshots` e mostra no chat | não |
+| `browser_close` | leitura | Fecha a janela mantendo perfil e logins | não |

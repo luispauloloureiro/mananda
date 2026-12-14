@@ -17,6 +17,7 @@ const settingsPatch = z
     autoSaveMemories: z.boolean(),
     searchUrl: z.string().trim().min(10).max(500).refine((u) => u.includes("{query}"), "A URL de busca precisa conter {query}"),
     globalShortcut: z.string().trim().min(3).max(60),
+    browserAllowLocal: z.boolean(),
   })
   .partial()
   .strict();
@@ -101,6 +102,15 @@ const taskList = z.object({}).strict();
 const taskCancel = z.object({ id }).strict();
 const webFetch = z.object({ url: z.string().trim().min(4).max(2000) }).strict();
 const webSearch = z.object({ query: z.string().trim().min(1).max(500) }).strict();
+const browserOpen = z.object({ url: z.string().trim().min(4).max(2000) }).strict();
+const browserRead = z.object({}).strict();
+const browserClick = z.object({
+  text: z.string().trim().min(1).max(200).optional(),
+  selector: z.string().trim().min(1).max(500).optional(),
+}).strict().refine((d) => d.text || d.selector, "Informe text ou selector.");
+const browserType = z.object({ selector: z.string().trim().min(1).max(500), text: z.string().max(5000) }).strict();
+const browserScreenshot = z.object({}).strict();
+const browserClose = z.object({}).strict();
 const memoryCreate = memorySave.extend({ source: z.enum(["user", "agent"]).optional() }).strict();
 const memoryUpdate = z.object({
   id, text: z.string().trim().min(1).max(2000).optional(),
@@ -132,5 +142,5 @@ module.exports = {
   exportReq,
   externalUrl,
   attachment, memoryCreate, memoryUpdate, memoryList, taskCreate, taskUpdate,
-  tools: { fsList, fsRead, fsWrite, terminalRun, memorySave, memorySearch, memoryForget, taskSchedule, taskList, taskCancel, webFetch, webSearch },
+  tools: { fsList, fsRead, fsWrite, terminalRun, memorySave, memorySearch, memoryForget, taskSchedule, taskList, taskCancel, webFetch, webSearch, browserOpen, browserRead, browserClick, browserType, browserScreenshot, browserClose },
 };

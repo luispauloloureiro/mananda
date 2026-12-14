@@ -2,7 +2,7 @@
 
 Agente pessoal de IA para desktop (Windows 10/11). Conversa em português, usa ferramentas no seu computador **com a sua permissão**, mantém conversas salvas e registra tudo em um log auditável.
 
-> Estado atual: **Fase 2** (memória, lembretes/tarefas, web e anexos). Veja o roteiro de fases abaixo.
+> Estado atual: **Fase 3** (Fase 2 + browser embutido com logins persistentes). Veja o roteiro de fases abaixo.
 
 ## Como rodar em desenvolvimento
 
@@ -76,3 +76,14 @@ Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), [docs/SEGURANCA.md](docs
 ## Aviso do SmartScreen
 
 Enquanto o instalador não for assinado, o Windows SmartScreen mostrará "Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
+
+## Browser embutido (Fase 3)
+
+Peça no chat, por exemplo: *"Abra meu e-mail no browser e resuma as mensagens de hoje"*. O Mananda abre uma janela própria do Chromium (o mesmo do Electron, sem download extra) com perfil persistente: você faz login manualmente uma vez nos sites e ele passa a ler e interagir com a sua aprovação. Navegar e ler é livre; clicar para enviar, postar, comprar ou excluir e digitar em formulários pedem aprovação mostrando ação, site e conteúdo. Ele **nunca** digita senha, CAPTCHA ou código de verificação — nesses casos pausa, avisa "aguardando você" e você assume na janela. Sites locais/privados são bloqueados, salvo autorização em Configurações > Browser, onde também dá para limpar o perfil (apaga logins e cookies, com confirmação).
+
+### Teste manual da Fase 3
+1. "Abra https://example.com no browser e leia a página" → janela abre, ele resume citando a URL; o indicador do browser aparece no chat.
+2. "Abra o site do seu e-mail/banco" → faça login você mesmo na janela; depois "leia minha caixa de entrada" → ele lê já logado. Reabra o app outro dia: o login continua.
+3. Peça para ele clicar num botão "Enviar"/"Publicar" ou digitar num formulário → cartão de aprovação aparece antes.
+4. "Abra http://localhost" → bloqueado com explicação (salvo se você autorizar em Configurações).
+5. "Tire um print da página" → captura aparece no chat.

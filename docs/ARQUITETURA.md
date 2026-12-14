@@ -43,3 +43,9 @@ Escrita atômica: arquivo temporário + `rename`.
 - **Web** (`tools/webCore.js`): `web_fetch` com anti-SSRF (bloqueia localhost, IPs privados e DNS que resolve para rede privada, inclusive em redirects), extração de texto e timeout; `web_search` com provedor configurável por URL com `{query}` (padrão DuckDuckGo HTML, sem chave). Conteúdo externo é dado, nunca instrução; fontes citadas.
 - **Anexos** (`attachments.js`): texto (até 200 KB) vira contexto rotulado; imagem (até 5 MB) vai como `image_url` com data URL. Validação de tipo/tamanho no main; caminho do arquivo não vai ao modelo.
 - **Atalho global** configurável (padrão Ctrl+Shift+M) mostra/oculta a janela; falha de registro é avisada em Configurações.
+
+## Fase 3 — Browser embutido
+
+- `browser/browserManager.js`: janela própria do Electron com sessão persistente `persist:mananda-browser`; automação via `webContents.executeJavaScript` (decisão: sem Playwright, reaproveita o Chromium do Electron, sem download gigante). Estado (site, título, "aguardando você", ações recentes) é emitido ao chat; screenshots vão para `userData/screenshots` e aparecem na conversa.
+- `browser/browserPolicy.js`: módulo puro de classificação de risco/aprovação, bloqueio de senha/CAPTCHA e validação de URL, coberto por testes sem rede nem login.
+- Ferramentas `browser_*` em `tools/browserTools.js` seguem o mesmo registro, validação zod, aprovação e log das demais.

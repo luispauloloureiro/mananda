@@ -32,4 +32,9 @@ module.exports = {
   TASK_UPDATE: "tasks:update",
   TASK_DELETE: "tasks:delete",
   TASK_HISTORY: "tasks:history",
+  BROWSER_STATE: "browser:state",
+  BROWSER_FOCUS: "browser:focus",
+  BROWSER_CLOSE: "browser:close",
+  BROWSER_RESUME: "browser:resume",
+  BROWSER_CLEAR_PROFILE: "browser:clearProfile",
 };

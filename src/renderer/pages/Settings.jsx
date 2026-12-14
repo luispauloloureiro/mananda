@@ -14,6 +14,12 @@ const TOOLS = [
   { name: "task_cancel", label: "Cancelar tarefas (sempre pergunta)", fixed: true },
   { name: "web_fetch", label: "Ler páginas web", fixed: false, def: "allow" },
   { name: "web_search", label: "Buscar na web", fixed: false, def: "allow" },
+  { name: "browser_open", label: "Browser: abrir páginas", fixed: false, def: "allow" },
+  { name: "browser_read", label: "Browser: ler página", fixed: false, def: "allow" },
+  { name: "browser_click", label: "Browser: clicar (enviar/comprar sempre pergunta)", fixed: false, def: "ask" },
+  { name: "browser_type", label: "Browser: digitar (sempre pergunta)", fixed: true },
+  { name: "browser_screenshot", label: "Browser: capturar tela", fixed: false, def: "allow" },
+  { name: "browser_close", label: "Browser: fechar janela", fixed: false, def: "allow" },
 ];
 
 export default function Settings({ settings, apply }) {
@@ -156,6 +162,21 @@ export default function Settings({ settings, apply }) {
         {settings.shortcutRegistered === false && (
           <p className="muted small">Atenção: o atalho atual não pôde ser registrado (pode estar em uso por outro programa). Escolha outro acima.</p>
         )}
+      </section>
+
+      <section className="card">
+        <h3>Browser embutido</h3>
+        <p className="muted small">O Mananda navega numa janela própria, com perfil persistente: você faz login uma vez nos sites e ele lê e interage com a sua aprovação. Ele nunca digita senha ou CAPTCHA.</p>
+        <label className="check">
+          <input type="checkbox" checked={!!settings.browserAllowLocal}
+            onChange={(e) => apply(api.update({ browserAllowLocal: e.target.checked }))} />
+          Permitir sites locais/privados no browser (localhost, rede interna)
+        </label>
+        <button className="btn" onClick={async () => {
+          if (!window.confirm("Limpar o perfil do browser? Isso apaga logins, cookies e histórico do browser do Mananda.")) return;
+          const r = await window.mananda.browser.clearProfile();
+          flash(r.ok, r.ok ? "Perfil do browser limpo." : r.error);
+        }}>Limpar perfil do browser…</button>
       </section>
 
       <section className="card">

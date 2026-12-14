@@ -47,3 +47,10 @@ Sem assinatura de código por enquanto, o SmartScreen avisará na instalação (
 - **Web anti-SSRF**: só http(s) público; localhost, faixas privadas/reservadas e nomes que resolvem para rede privada são bloqueados, inclusive após redirects. Timeout de 20 s e limite de texto.
 - **Anexos**: tipo e tamanho validados no main (texto até 200 KB, imagem até 5 MB, máx. 5 por mensagem); anexo nunca é executado e o caminho local não é enviado ao modelo.
 - **Tarefas agendadas**: rodam com as mesmas permissões do chat; ação sensível agendada espera aprovação na interface, nunca executa sozinha.
+
+## Fase 3 — Browser embutido
+
+- Janela própria do Chromium do Electron (sem Playwright/download extra), `contextIsolation`, sem Node, permissões de site negadas por padrão e perfil persistente isolado (`persist:mananda-browser`, em `userData/Partitions`).
+- Só http(s); `file://`, localhost e faixas privadas bloqueados (inclusive DNS que resolve para rede privada), salvo autorização explícita em Configurações > Browser.
+- Navegar/ler é livre; enviar, postar, comprar, excluir e digitar exigem aprovação com ação, site e conteúdo. Senha, CAPTCHA e código de verificação nunca são digitados: o agente pausa em estado "aguardando você" e notifica.
+- Todas as ações vão para o log de atividades; "Parar tudo" interrompe a automação; limpar o perfil exige confirmação e apaga logins/cookies.

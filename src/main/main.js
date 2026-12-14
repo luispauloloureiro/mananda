@@ -7,6 +7,8 @@ const { setTrustedCheck } = require("./ipc/handle");
 const { registerSettingsIpc } = require("./ipc/settingsIpc");
 const { registerChatIpc } = require("./ipc/chatIpc");
 const { registerPhase2Ipc } = require("./ipc/phase2Ipc");
+const { registerBrowserIpc } = require("./ipc/browserIpc");
+const { BrowserManager } = require("./browser/browserManager");
 const { MemoryStore } = require("./storage/memories");
 const { TaskStore } = require("./storage/tasks");
 const { Scheduler } = require("./scheduler/scheduler");
@@ -139,6 +141,7 @@ if (!gotLock) {
       n.show();
     };
 
+    const browser = new BrowserManager({ userData, settings, emit, notify });
     const scheduler = new Scheduler({
       tasks,
       onFire: (task) => {
@@ -165,7 +168,7 @@ if (!gotLock) {
         runAgent({
           conversationId: conv.id,
           history: conversations.get(conv.id).messages,
-          deps: { settings, secrets, approvals, activity, emit, memories, tasks, scheduler },
+          deps: { settings, secrets, approvals, activity, emit, memories, tasks, scheduler, browser },
           signal: ctrl.signal,
           persist: (m) => conversations.append(conv.id, m),
         }).catch((e) => {
@@ -186,7 +189,8 @@ if (!gotLock) {
         if (patch.globalShortcut) registerShortcut(patch.globalShortcut);
       },
     });
-    registerChatIpc({ settings, secrets, conversations, activity, approvals, emit, memories, tasks, scheduler });
+    registerChatIpc({ settings, secrets, conversations, activity, approvals, emit, memories, tasks, scheduler, browser });
+    registerBrowserIpc({ browser });
     registerPhase2Ipc({ memories, tasks, scheduler });
     scheduler.start();
 

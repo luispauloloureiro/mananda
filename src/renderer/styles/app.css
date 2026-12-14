@@ -136,3 +136,8 @@ td.clip { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-spa
 .att-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--bg3); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
 .bubble.user .att-chip { background: #ffffff2a; border-color: transparent; color: #fff; }
 .btn.attach { height: 46px; width: 46px; justify-content: center; padding: 0; }
+
+.browser-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; }
+.browser-url { max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.85; }
+.btn.small { padding:4px 10px; font-size:12px; }
+.screenshot img { max-width:640px; width:100%; border-radius:12px; border:1px solid rgba(127,127,127,.35); }

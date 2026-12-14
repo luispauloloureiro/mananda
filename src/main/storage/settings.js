@@ -13,6 +13,7 @@ const DEFAULTS = {
   autoSaveMemories: false,
   searchUrl: "https://lite.duckduckgo.com/lite/?q={query}",
   globalShortcut: "CommandOrControl+Shift+M",
+  browserAllowLocal: false,
 };
 
 class SettingsStore {
