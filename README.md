@@ -1,0 +1,70 @@
+# Mananda
+
+Agente pessoal de IA para desktop (Windows 10/11). Conversa em português, usa ferramentas no seu computador **com a sua permissão**, mantém conversas salvas e registra tudo em um log auditável.
+
+> Estado atual: **Fase 1 (MVP)**. Veja o roteiro de fases abaixo.
+
+## Como rodar em desenvolvimento
+
+```powershell
+npm.cmd install
+npm.cmd run dev      # Vite + Electron
+```
+
+> No PowerShell com política restrita, use `npm.cmd` em vez de `npm`.
+> Se o binário do Electron não for baixado (o npm novo bloqueia scripts de instalação), rode `node node_modules\electron\install.js`.
+
+| Script | O que faz |
+| --- | --- |
+| `npm run dev` | Sobe o Vite e abre o Electron em modo desenvolvimento |
+| `npm run build` | Gera o renderer em `dist/renderer` |
+| `npm start` | Abre o Electron usando o build de `dist/renderer` (rode `build` antes) |
+| `npm run dist` | Build + instalador NSIS em `release/` (Fase 4) |
+| `npm test` | Testes unitários (vitest) |
+
+## Configurar a API
+
+1. Abra **Configurações**.
+2. Base URL padrão: `https://api-ia.luispauloloureirodev.com.br` — modelo padrão: `claude-opus-5-5`.
+3. Cole a **chave de API** e clique em **Salvar chave**. Ela é criptografada com `safeStorage` (DPAPI do Windows), nunca volta para a interface (só `••••1234`) e nunca vai para o log.
+4. Clique em **Testar conexão** (`GET /v1/models`).
+
+## Autorizar pastas
+
+Em **Configurações → Pastas autorizadas → Autorizar pasta…**. Fora delas, nenhuma ferramenta de arquivo ou terminal funciona. Raiz de disco e pastas do sistema são recusadas.
+
+## Teste manual guiado (Fase 1)
+
+1. Configure a chave e teste a conexão (esperado: "Conexão OK").
+2. Autorize uma pasta com alguns arquivos.
+3. No Chat: *"Liste os arquivos da pasta X e crie um resumo.txt"*.
+4. Esperado: cartão de ferramenta `Listar pasta` (automático) e depois cartão de **aprovação** para `Escrever arquivo`. **Negar** → nada é criado e o modelo é informado. **Aprovar** → `resumo.txt` é criado.
+5. *"Mostre a versão do Node com o terminal"* → sempre pede aprovação, mostrando pasta e comando.
+6. Abra **Atividade**: todas as ações aparecem com permissão, status e resultado. Teste filtros e exportar CSV/JSON.
+7. Feche a janela: o app continua na bandeja. `Ctrl+Shift+M` reabre.
+
+## Arquitetura resumida
+
+- `src/main` — processo principal: LLM, ferramentas, disco, terminal, segredos. Nada sensível sai daqui.
+- `src/preload` — expõe `window.mananda` via `contextBridge` (API mínima por canal).
+- `src/renderer` — React + Vite (sem acesso a Node/disco/chave).
+- `src/shared` — canais IPC e schemas zod.
+
+Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), [docs/SEGURANCA.md](docs/SEGURANCA.md) e [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md).
+
+## Decisões técnicas
+
+- **Persistência em JSON** com escrita atômica (arquivo temporário + rename) em `userData`; sem SQLite nativo, evitando build nativo no Windows.
+- **Fallback de tool calling**: se o gateway recusar `tools`, o agente repete a chamada em modo JSON no texto (`{"tool_calls":[...]}`).
+- **Sandbox do preload**: como o preload em sandbox não faz `require` de arquivos locais, os nomes dos canais são replicados nele; um teste garante que continuam idênticos aos de `src/shared/channels.js`.
+
+## Roteiro
+
+- [x] **Fase 1** — MVP: chat com streaming, loop do agente, fs_list/fs_read/fs_write/terminal_run com aprovação, pathGuard, log, conversas.
+- [ ] **Fase 2** — memória, lembretes/tarefas, web_fetch/web_search, atalho global, anexos.
+- [ ] **Fase 3** — Playwright, voz, conectores OAuth.
+- [ ] **Fase 4** — instalador NSIS, atualização automática.
+
+## Aviso do SmartScreen
+
+Enquanto o instalador não for assinado, o Windows SmartScreen mostrará "Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.

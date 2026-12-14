@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+out/
+.env
+.env.*
+*.log
+.envinfo.txt
+.chk.txt
+.ls.txt
+userData/
+mananda-userdata/
+secrets.json
+legacy/

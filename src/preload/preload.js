@@ -1,0 +1,65 @@
+// Preload em sandbox: só pode usar `electron`. Os canais são replicados aqui
+// (tests/channels.test.js garante consistência com src/shared/channels.js).
+const { contextBridge, ipcRenderer } = require("electron");
+
+const CH = {
+  SETTINGS_GET: "settings:get",
+  SETTINGS_UPDATE: "settings:update",
+  SETTINGS_SET_API_KEY: "settings:setApiKey",
+  SETTINGS_CLEAR_API_KEY: "settings:clearApiKey",
+  SETTINGS_TEST: "settings:testConnection",
+  SETTINGS_ADD_FOLDER: "settings:addFolder",
+  SETTINGS_REMOVE_FOLDER: "settings:removeFolder",
+  CHAT_SEND: "chat:send",
+  CHAT_STOP: "chat:stop",
+  CHAT_EVENT: "chat:event",
+  APPROVAL_RESPOND: "approvals:respond",
+  APPROVAL_PENDING: "approvals:pending",
+  CONV_LIST: "conversations:list",
+  CONV_GET: "conversations:get",
+  CONV_DELETE: "conversations:delete",
+  CONV_RENAME: "conversations:rename",
+  ACTIVITY_LIST: "activity:list",
+  ACTIVITY_EXPORT: "activity:export",
+  APP_OPEN_EXTERNAL: "app:openExternal",
+};
+
+const invoke = (channel) => (payload) => ipcRenderer.invoke(channel, payload);
+
+contextBridge.exposeInMainWorld("mananda", {
+  settings: {
+    get: invoke(CH.SETTINGS_GET),
+    update: invoke(CH.SETTINGS_UPDATE),
+    setApiKey: (apiKey) => ipcRenderer.invoke(CH.SETTINGS_SET_API_KEY, { apiKey }),
+    clearApiKey: invoke(CH.SETTINGS_CLEAR_API_KEY),
+    testConnection: invoke(CH.SETTINGS_TEST),
+    addFolder: invoke(CH.SETTINGS_ADD_FOLDER),
+    removeFolder: (folder) => ipcRenderer.invoke(CH.SETTINGS_REMOVE_FOLDER, { folder }),
+  },
+  chat: {
+    send: (conversationId, text) => ipcRenderer.invoke(CH.CHAT_SEND, { conversationId, text }),
+    stop: invoke(CH.CHAT_STOP),
+    onEvent: (cb) => {
+      const listener = (_e, data) => cb(data);
+      ipcRenderer.on(CH.CHAT_EVENT, listener);
+      return () => ipcRenderer.removeListener(CH.CHAT_EVENT, listener);
+    },
+  },
+  approvals: {
+    respond: (id, decision, always) => ipcRenderer.invoke(CH.APPROVAL_RESPOND, { id, decision, always }),
+    pending: invoke(CH.APPROVAL_PENDING),
+  },
+  conversations: {
+    list: (query) => ipcRenderer.invoke(CH.CONV_LIST, query ? { query } : undefined),
+    get: (id) => ipcRenderer.invoke(CH.CONV_GET, { id }),
+    remove: (id) => ipcRenderer.invoke(CH.CONV_DELETE, { id }),
+    rename: (id, title) => ipcRenderer.invoke(CH.CONV_RENAME, { id, title }),
+  },
+  activity: {
+    list: (filter) => ipcRenderer.invoke(CH.ACTIVITY_LIST, filter),
+    export: (format) => ipcRenderer.invoke(CH.ACTIVITY_EXPORT, { format }),
+  },
+  app: {
+    openExternal: (url) => ipcRenderer.invoke(CH.APP_OPEN_EXTERNAL, { url }),
+  },
+});
