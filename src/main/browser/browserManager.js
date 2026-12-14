@@ -1,7 +1,7 @@
-// Browser embutido (Fase 3): janela própria do Electron (Chromium) com
-// perfil persistente, para o usuário fazer login uma vez e acompanhar tudo.
-// Decisão: sem Playwright — reaproveita o Chromium do Electron, sem download
-// extra, e a automação é via webContents.executeJavaScript.
+﻿// Browser embutido (Fase 3): janela prÃ³pria do Electron (Chromium) com
+// perfil persistente, para o usuÃ¡rio fazer login uma vez e acompanhar tudo.
+// DecisÃ£o: sem Playwright â€” reaproveita o Chromium do Electron, sem download
+// extra, e a automaÃ§Ã£o Ã© via webContents.executeJavaScript.
 const fs = require("node:fs");
 const path = require("node:path");
 const { validateBrowserUrl, formatBrowserRead } = require("./browserPolicy");
@@ -56,7 +56,7 @@ class BrowserManager {
     const ses = session.fromPartition(PARTITION);
     ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     this.win = new BrowserWindow({
-      width: 1100, height: 800, title: "Mananda — Browser", autoHideMenuBar: true,
+      width: 1100, height: 800, title: "Mananda â€” Browser", autoHideMenuBar: true,
       webPreferences: { partition: PARTITION, contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     const wc = this.win.webContents;
@@ -77,7 +77,7 @@ class BrowserManager {
   focus() {
     const win = this.ensureWindow();
     if (win.isMinimized()) win.restore();
-    win.show(); win.focus();
+    win.show(); win.focus(); return win;
     return this.state();
   }
 
@@ -87,17 +87,17 @@ class BrowserManager {
     const win = this.focus();
     await Promise.race([
       win.loadURL(u.toString()),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("A página demorou demais para carregar (30s).")), NAV_TIMEOUT)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("A pÃ¡gina demorou demais para carregar (30s).")), NAV_TIMEOUT)),
     ]).catch((e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; });
     await this.detectWaiting();
     this.publish(`Abriu ${u.hostname}`);
     return { url: win.webContents.getURL(), title: win.webContents.getTitle(), waiting: this.waiting,
-      note: this.waiting ? "A página pede login/senha ou CAPTCHA: aguardando você na janela do browser." : undefined };
+      note: this.waiting ? "A pÃ¡gina pede login/senha ou CAPTCHA: aguardando vocÃª na janela do browser." : undefined };
   }
 
   async js(code) {
-    if (!this.win || this.win.isDestroyed()) throw new Error("O browser não está aberto. Use browser_open primeiro.");
-    if (this.stopped) throw new Error("Automação do browser interrompida pelo usuário.");
+    if (!this.win || this.win.isDestroyed()) throw new Error("O browser nÃ£o estÃ¡ aberto. Use browser_open primeiro.");
+    if (this.stopped) throw new Error("AutomaÃ§Ã£o do browser interrompida pelo usuÃ¡rio.");
     return this.win.webContents.executeJavaScript(code, true);
   }
 
@@ -105,12 +105,12 @@ class BrowserManager {
     try {
       this.waiting = !!(await this.js(`!!document.querySelector('input[type="password"], iframe[src*="captcha"], .g-recaptcha, [data-sitekey]')`));
     } catch { this.waiting = false; }
-    if (this.waiting) this.notify("Mananda — aguardando você", "O site pede senha ou CAPTCHA. Complete na janela do browser; eu nunca digito isso.");
+    if (this.waiting) this.notify("Mananda â€” aguardando vocÃª", "O site pede senha ou CAPTCHA. Complete na janela do browser; eu nunca digito isso.");
     return this.waiting;
   }
 
   resume() { this.waiting = false; this.publish(); return this.state(); }
-  stop() { this.stopped = true; this.publish("Automação interrompida"); return this.state(); }
+  stop() { this.stopped = true; this.publish("AutomaÃ§Ã£o interrompida"); return this.state(); }
 
   async read() {
     const data = await this.js(`(() => {
@@ -123,7 +123,7 @@ class BrowserManager {
       return { url: location.href, title: document.title, text: clone.innerText || '', links };
     })()`);
     await this.detectWaiting();
-    this.publish("Leu a página");
+    this.publish("Leu a pÃ¡gina");
     return { ...formatBrowserRead(data), waiting: this.waiting };
   }
 
@@ -133,7 +133,7 @@ class BrowserManager {
       let el = sel ? document.querySelector(sel) : null;
       if (!el && txt) el = [...document.querySelectorAll('a,button,[role="button"],input[type="submit"],input[type="button"]')]
         .find(e => ((e.innerText || e.value || e.getAttribute('aria-label') || '').trim().toLowerCase()).includes(txt));
-      if (!el) return { ok: false, error: 'Elemento não encontrado na página.' };
+      if (!el) return { ok: false, error: 'Elemento nÃ£o encontrado na pÃ¡gina.' };
       const label = (el.innerText || el.value || el.getAttribute('aria-label') || sel || txt).trim().slice(0, 120);
       el.scrollIntoView({ block: 'center' }); el.click();
       return { ok: true, label };
@@ -148,8 +148,8 @@ class BrowserManager {
   async type({ selector, text }) {
     const result = await this.js(`(() => {
       const el = document.querySelector(${JSON.stringify(selector)});
-      if (!el) return { ok: false, error: 'Campo não encontrado na página.' };
-      if (el.type === 'password') return { ok: false, blocked: true, error: 'Campo de senha: o Mananda nunca digita senha. Preencha você mesmo.' };
+      if (!el) return { ok: false, error: 'Campo nÃ£o encontrado na pÃ¡gina.' };
+      if (el.type === 'password') return { ok: false, blocked: true, error: 'Campo de senha: o Mananda nunca digita senha. Preencha vocÃª mesmo.' };
       el.focus();
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')?.set;
       if (setter) setter.call(el, ${JSON.stringify(text)}); else el.value = ${JSON.stringify(text)};
@@ -158,12 +158,12 @@ class BrowserManager {
       return { ok: true };
     })()`);
     if (!result.ok) { if (result.blocked) { this.waiting = true; this.publish(); } throw new Error(result.error); }
-    this.publish("Digitou em formulário (aprovado)");
+    this.publish("Digitou em formulÃ¡rio (aprovado)");
     return { typed: true, selector, chars: String(text).length, url: this.state().url };
   }
 
   async screenshot() {
-    if (!this.win || this.win.isDestroyed()) throw new Error("O browser não está aberto. Use browser_open primeiro.");
+    if (!this.win || this.win.isDestroyed()) throw new Error("O browser nÃ£o estÃ¡ aberto. Use browser_open primeiro.");
     const image = await this.win.webContents.capturePage();
     const dir = path.join(this.userData, "screenshots");
     fs.mkdirSync(dir, { recursive: true });
@@ -194,3 +194,4 @@ class BrowserManager {
 }
 
 module.exports = { BrowserManager, PARTITION };
+
